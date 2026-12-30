@@ -31,6 +31,9 @@ const isOpen=o=>!o.closed&&o.status!=='cancelled'&&o.lines.some(l=>due(l)>0);
 const pend=o=>isOpen(o)?sum(o.lines,due):0;
 const isLate=o=>isOpen(o)&&pend(o)>0&&(o.ready||o.due)&&(o.ready||o.due)<day(0);
 
+/* what a vendor asked to change: "Round 3ft with mattress: 100 to 120" */
+const changes=o=>o.lines.map(l=>{const n=o.change.find(i=>K(i)===K(l))?.q||0;return n===l.q?'':`${nm(K(l)).join(' ')}: ${l.q} to ${n}`}).filter(Boolean).join(', ');
+
 /* a vendor's frames: c = in stock, n = still to come on accepted orders */
 function avail(D,v){const a={},g=x=>a[x]=a[x]||{c:0,n:0};
   for(const o of D.orders)if(o.vendor===v&&o.status==='accepted'&&isOpen(o))for(const l of o.lines){const y=l.ready+prog(o,l);if(y){g(K(l)).c+=l.ready;g(K(l)).n+=y}}
